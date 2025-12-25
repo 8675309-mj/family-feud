@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Family Feud Buzzer</title>
+</head>
+<body style="text-align:center;font-family:sans-serif">
+  <h1>BUZZ!</h1>
+
+  <input id="name" placeholder="Your name"><br><br>
+
+  <select id="team">
+    <option value="red">🔴 Red Team</option>
+    <option value="blue">🔵 Blue Team</option>
+  </select><br><br>
+
+  <button onclick="buzz()" style="font-size:2rem;padding:2rem">
+    🔔 BUZZ
+  </button>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script>
+    const socket = io();
+
+    function buzz() {
+      socket.emit('buzz', {
+        name: document.getElementById('name').value || 'Player',
+        team: document.getElementById('team').value
+      });
+    }
+  </script>
+</body>
+</html>
+

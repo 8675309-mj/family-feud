@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Family Feud Host</title>
+  <style>
+    body { text-align:center; font-family:sans-serif }
+    .red { color:red }
+    .blue { color:blue }
+  </style>
+</head>
+<body>
+
+<h1 id="status">Waiting for buzz…</h1>
+
+<h2 class="red">Red Score: <span id="redScore">0</span></h2>
+<h2 class="blue">Blue Score: <span id="blueScore">0</span></h2>
+
+<h3>Strikes</h3>
+<p class="red">Red: <span id="redStrikes">0</span> ❌</p>
+<p class="blue">Blue: <span id="blueStrikes">0</span> ❌</p>
+
+<button onclick="addPoint('red')">+ Red</button>
+<button onclick="addPoint('blue')">+ Blue</button><br><br>
+
+<button onclick="addStrike('red')">❌ Red</button>
+<button onclick="addStrike('blue')">❌ Blue</button><br><br>
+
+<button onclick="resetRound()">Next Round</button>
+
+<script src="/socket.io/socket.io.js"></script>
+<script>
+  const socket = io();
+
+  socket.on('buzzed', ({ name, team }) => {
+    const el = document.getElementById('status');
+    el.textContent = `${name} (${team.toUpperCase()}) buzzed first!`;
+    el.className = team;
+  });
+
+  socket.on('scoreUpdate', scores => {
+    document.getElementById('redScore').textContent = scores.red;
+    document.getElementById('blueScore').textContent = scores.blue;
+  });
+
+  socket.on('strikeUpdate', strikes => {
+    document.getElementById('redStrikes').textContent = strikes.red;
+    document.getElementById('blueStrikes').textContent = strikes.blue;
+  });
+
+  socket.on('resetRound', () => {
+    const el = document.getElementById('status');
+    el.textContent = 'Waiting for buzz…';
+    el.className = '';
+  });
+
+  function addPoint(team) {
+    socket.emit('addPoint', team);
+  }
+
+  function addStrike(team) {
+    socket.emit('addStrike', team);
+  }
+
+  function resetRound() {
+    socket.emit('resetRound');
+  }
+</script>
+
+</body>
+</html>
+
